@@ -48,16 +48,24 @@ export class BookingService {
 		if (!BookingIsFuture) {
 			throw new ForbiddenException('Можливо видалити тільки заплановані бронювання');
 		}
-		return this.prismaService.booking.delete({ where: { id } })
+		return this.prismaService.booking.update({ where: { id },data:{deletedAt: new Date()} })
 	}
 
-	findFutureBookingByUser(userId: string) {
+	findFutureBookingByUser(userId: string, user: JwtPayload) {
 		const nowTime = new Date();
+
+		const where: any = {
+			userId,
+			startTime: { gt: nowTime },
+		};
+
+		if (!user.roles.includes(Role.ADMIN)) {
+			where.deletedAt = null;
+		}
+
 		return this.prismaService.booking.findMany({
-			where: {
-				userId,
-				startTime: { gt: nowTime }
-			}, include: { room: true }
+			where,
+			include: { room: true }
 		})
 	}
 

@@ -39,7 +39,7 @@ export class UserController {
     if (!user.roles.includes(Role.ADMIN) && user.id !== id) {
       throw new ForbiddenException('Доступ заблоковано');
     }
-    return this.bookingService.findFutureBookingByUser(id)
+    return this.bookingService.findFutureBookingByUser(id,user)
   }
 
 

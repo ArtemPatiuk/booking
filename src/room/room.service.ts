@@ -26,6 +26,7 @@ export class RoomService {
 						AND: [
 							{ startTime: { lt: endTime } },
 							{ endTime: { gt: startTime } },
+							{ deletedAt: null }
 						],
 					},
 				},

@@ -44,5 +44,7 @@ model Booking {
   userId    String
   startTime DateTime
   endTime   DateTime
+
+  deletedAt DateTime?
   createdAt DateTime @default(now())
 }
