@@ -9,31 +9,33 @@ export class BookingService {
 	constructor(private prismaService: PrismaService) { }
 
 	async create(dto: CreateBookingDto, user: JwtPayload) {
-		const startTime = new Date(dto.startTime);
-		const endTime = new Date(dto.endTime);
+		await this.prismaService.$transaction(async (tx) => {
+			await tx.$queryRaw`SELECT id FROM "Booking" WHERE "roomId" = ${dto.roomId} FOR UPDATE`;
+			const startTime = new Date(dto.startTime);
+			const endTime = new Date(dto.endTime);
 
-		const IsBooked = await this.prismaService.booking.findFirst({
-			where: {
-				roomId: dto.roomId,
-				AND: [
-					{ startTime: { lt: endTime } },
-					{ endTime: { gt: startTime } },
-				],
-			},
-		});
-
-		if (IsBooked) {
-			throw new ForbiddenException('Кімната в даний проміжок часу заброньована');
-		}
-
-		return this.prismaService.booking.create({
-			data: {
-				roomId: dto.roomId,
-				userId: user.id,
-				startTime,
-				endTime,
-			},
-		});
+			const IsBooked = await tx.booking.findFirst({
+				where: {
+					roomId: dto.roomId,
+					deletedAt: null,
+					AND: [
+						{ startTime: { lt: endTime } },
+						{ endTime: { gt: startTime } },
+					],
+				},
+			})
+			if (IsBooked) {
+				throw new ForbiddenException('Кімната в даний проміжок часу заброньована');
+			}
+			return tx.booking.create({
+				data: {
+					roomId: dto.roomId,
+					userId: user.id,
+					startTime,
+					endTime,
+				}
+			})
+		})
 	}
 
 	async delete(id: string, user: JwtPayload) {
@@ -48,7 +50,7 @@ export class BookingService {
 		if (!BookingIsFuture) {
 			throw new ForbiddenException('Можливо видалити тільки заплановані бронювання');
 		}
-		return this.prismaService.booking.update({ where: { id },data:{deletedAt: new Date()} })
+		return this.prismaService.booking.update({ where: { id }, data: { deletedAt: new Date() } })
 	}
 
 	findFutureBookingByUser(userId: string, user: JwtPayload) {
