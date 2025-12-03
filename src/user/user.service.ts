@@ -4,11 +4,16 @@ import { genSaltSync, hashSync } from 'bcrypt';
 import { CreateUserDto } from './dto';
 import { Role, User } from '@prisma/client';
 import { JwtPayload } from '@auth/interfaces';
+import { BookingService } from 'src/booking/booking.service';
 
 @Injectable()
 export class UserService {
 
-	constructor(private readonly prismaService: PrismaService) { }
+	constructor(
+		private readonly prismaService: PrismaService,
+		private readonly bookingService: BookingService
+	
+	) { }
 
 	save(user: CreateUserDto): Promise<User> {
 		const hashedPassword = user?.password ? this.PasswordToHash(user.password) : "";

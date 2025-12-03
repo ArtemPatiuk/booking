@@ -35,7 +35,7 @@ export class BookingService {
 			},
 		});
 	}
-	
+
 	async delete(id: string, user: JwtPayload) {
 		const booking = await this.prismaService.booking.findUnique({ where: { id } });
 		if (!booking) {
@@ -50,4 +50,15 @@ export class BookingService {
 		}
 		return this.prismaService.booking.delete({ where: { id } })
 	}
+
+	findFutureBookingByUser(userId: string) {
+		const nowTime = new Date();
+		return this.prismaService.booking.findMany({
+			where: {
+				userId,
+				startTime: { gt: nowTime }
+			}, include: { room: true }
+		})
+	}
+
 }
