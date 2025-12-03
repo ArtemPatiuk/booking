@@ -1,0 +1,18 @@
+version: '3.9'
+
+services:
+  backend:
+    build: .
+    container_name: nest_backend
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://POSTGRES_USER:POSTGRES_PASSWORD@localhost:DB_PORT/POSTGRES_DB
+    networks:
+      - postgres_network
+    depends_on:
+      - postgres_container
+
+networks:
+  postgres_network:
+    external: true
