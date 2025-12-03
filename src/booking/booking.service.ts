@@ -1,7 +1,8 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@prisma/prisma.service';
 import { CreateBookingDto } from './dto';
 import { JwtPayload } from '@auth/interfaces';
+import { Role } from '@prisma/client';
 
 @Injectable()
 export class BookingService {
@@ -33,5 +34,20 @@ export class BookingService {
 				endTime,
 			},
 		});
+	}
+	
+	async delete(id: string, user: JwtPayload) {
+		const booking = await this.prismaService.booking.findUnique({ where: { id } });
+		if (!booking) {
+			throw new NotFoundException('Бронювання не знайдено');
+		}
+		if (booking.userId !== user.id && !user.roles.includes(Role.ADMIN)) {
+			throw new ForbiddenException('Доступ заборонено');
+		}
+		const BookingIsFuture = booking.startTime > new Date();
+		if (!BookingIsFuture) {
+			throw new ForbiddenException('Можливо видалити тільки заплановані бронювання');
+		}
+		return this.prismaService.booking.delete({ where: { id } })
 	}
 }

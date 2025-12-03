@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { BookingService } from './booking.service';
 import { CreateBookingDto } from './dto';
 import { CurrentUser } from '@common/decorators';
@@ -10,7 +10,11 @@ export class BookingController {
 
 
   @Post()
-  create(@Body() dto: CreateBookingDto,@CurrentUser() user: interfaces.JwtPayload) {
+  create(@Body() dto: CreateBookingDto, @CurrentUser() user: interfaces.JwtPayload) {
     return this.bookingService.create(dto,user);
+  }
+  @Delete(':id')
+  delete(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: interfaces.JwtPayload) {
+    return this.bookingService.delete(id, user);
   }
 }
