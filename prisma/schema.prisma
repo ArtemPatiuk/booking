@@ -47,4 +47,6 @@ model Booking {
 
   deletedAt DateTime?
   createdAt DateTime @default(now())
+
+  @@unique([userId,roomId,startTime,endTime])
 }
