@@ -10,7 +10,14 @@ export class UserService {
 
 	constructor(private readonly prismaService: PrismaService) { }
 
-	save(user: CreateUserDto): Promise<User> {
+	async save(user: CreateUserDto): Promise<User> {
+		const isRegisterUser = await this.prismaService.user.findUnique({
+			where: { email: user.email }
+		});
+
+		if (isRegisterUser) {
+			throw new ForbiddenException('Email вже зайнятий');
+		}
 		const hashedPassword = user?.password ? this.PasswordToHash(user.password) : "";
 
 		return this.prismaService.user.create({
