@@ -61,4 +61,20 @@ export class BookingService {
 		})
 	}
 
+	allBooking() {
+		const userWithNotPassword = {
+			id: true,
+			email: true,
+			roles: true,
+		}
+		return this.prismaService.booking.findMany({
+			include: {
+				room: true,
+				user: {
+					select: userWithNotPassword
+				},
+			}
+		});
+	}
+
 }
