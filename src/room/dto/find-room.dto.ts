@@ -1,9 +1,9 @@
-import { IsString } from 'class-validator';
+import { IsISO8601} from 'class-validator';
 
 export class FindRoomsDto {
-	@IsString()
+	@IsISO8601()
 	startTime: string;
 
-	@IsString()
+	@IsISO8601()
 	endTime: string
 }

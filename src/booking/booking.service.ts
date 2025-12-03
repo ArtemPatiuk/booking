@@ -14,7 +14,6 @@ export class BookingService {
 		const IsBooked = await this.prismaService.booking.findFirst({
 			where: {
 				roomId: dto.roomId,
-				userId:user.id,
 				AND: [
 					{ startTime: { lt: endTime } },
 					{ endTime: { gt: startTime } },

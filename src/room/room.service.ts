@@ -8,13 +8,29 @@ import { FindRoomsDto } from './dto';
 export class RoomService {
 	constructor(private readonly prismaService: PrismaService) { }
 
-	createRoom(dto: CreateRoomDTO, user: JwtPayload) {
+	createRoom(dto: CreateRoomDTO) {
 		return this.prismaService.room.create({
 			data: {
 				name: dto.name,
 				capacity: dto.capacity
 			}
 		});
+	}
+	getAvailableRooms(query: FindRoomsDto) {
+		const startTime = new Date(query.startTime);
+		const endTime = new Date(query.endTime);
+		return this.prismaService.room.findMany({
+			where: {
+				bookings: {
+					none: {
+						AND: [
+							{ startTime: { lt: endTime } },
+							{ endTime: { gt: startTime } },
+						],
+					},
+				},
+			},
+		})
 	}
 
 }
